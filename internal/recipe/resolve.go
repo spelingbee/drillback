@@ -2,9 +2,11 @@ package recipe
 
 import (
 	"fmt"
+	"maps"
 	"path"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -84,7 +86,12 @@ func Resolve(r *Recipe, opts Options) (*Resolved, error) {
 	}
 	for k, v := range opts.Vars {
 		if _, ok := vars[k]; !ok {
-			return nil, fmt.Errorf("--set %s: recipe %q has no variable %q", k, cp.Metadata.Name, k)
+			if len(cp.Vars) == 0 {
+				return nil, fmt.Errorf("--set %s: recipe %q has no variables", k, cp.Metadata.Name)
+			}
+			names := slices.Sorted(maps.Keys(cp.Vars))
+			return nil, fmt.Errorf("--set %s: recipe %q has no variable %q (has: %s)",
+				k, cp.Metadata.Name, k, strings.Join(names, ", "))
 		}
 		vars[k] = v
 	}

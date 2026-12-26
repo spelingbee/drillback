@@ -97,7 +97,8 @@ func newCheckCommand(g *globals) (*cobra.Command, *checkFlags) {
 	fl.StringVar(&f.pull, "pull", "missing", "Image pull policy: always|missing|never")
 	fl.StringVar(&f.workspace, "workspace", "", "Parent directory for the run workspace (default: the OS temp directory)")
 	fl.BoolVar(&f.keep, "keep", false, "Do not tear down; print the workspace path and the compose project name")
-	fl.BoolVar(&f.keepOnFail, "keep-on-fail", false, "Tear down on PASS, keep everything on failure")
+	fl.BoolVar(&f.keepOnFail, "keep-on-fail", false,
+		"Tear down on PASS, keep everything on failure (ignored if --keep is given)")
 	fl.StringVar(&f.reportFile, "report", "", "Also write the JSON report to this file")
 	fl.StringVar(&f.hintsFile, "hints", "", "Load additional hint rules, matched before the built-in ones")
 	fl.BoolVar(&f.noNudge, "no-nudge", false, `Never print the "contribute this recipe" invitation`)
