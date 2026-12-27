@@ -136,6 +136,30 @@ func TestResolveExpandsTemplatesEverywhere(t *testing.T) {
 	}
 }
 
+func TestUnknownVariableListsNames(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		vars string
+		want string
+	}{
+		{"sorted names", "vars:\n  port: 8080\n  host: local\n", `has no variable "typo" (has: host, port)`},
+		{"no variables", "", `recipe "sample" has no variables`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			doc := strings.Replace(twoInputRecipe, "vars:\n  port: 8080\n", tc.vars, 1)
+			doc = strings.Replace(doc, "{{ .vars.port }}", "8080", 1)
+			r, err := parse([]byte(doc))
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, err = Resolve(r, Options{Vars: map[string]string{"typo": "1"}})
+			if err == nil || !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("got %v, want %q", err, tc.want)
+			}
+		})
+	}
+}
+
 func TestResolveRejects(t *testing.T) {
 	cases := []struct {
 		name string

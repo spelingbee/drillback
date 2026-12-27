@@ -107,6 +107,14 @@ func newRoot() *cobra.Command {
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		Version:       Version,
+		PersistentPreRunE: func(_ *cobra.Command, _ []string) error {
+			switch g.logLevel {
+			case "trace", "debug", "info", "warn", "error":
+				return nil
+			default:
+				return fail(ExitError, "--log-level %q: expected trace, debug, info, warn or error", g.logLevel)
+			}
+		},
 	}
 	root.PersistentFlags().StringVar(&g.configPath, "config", "",
 		"Path to drillback.yaml. Default search order: ./drillback.yaml, $XDG_CONFIG_HOME/drillback/drillback.yaml, /etc/drillback/drillback.yaml")
@@ -128,6 +136,9 @@ func keyValues(pairs []string, flag string) (map[string]string, error) {
 		k, v, ok := strings.Cut(p, "=")
 		if !ok || k == "" {
 			return nil, fmt.Errorf("--%s %q: expected name=value", flag, p)
+		}
+		if _, exists := out[k]; exists {
+			return nil, fmt.Errorf("--%s %s: given twice, pass each name once", flag, k)
 		}
 		out[k] = v
 	}

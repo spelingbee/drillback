@@ -2028,6 +2028,23 @@ in the profiles.
 
 ---
 
+### External contribution - 2026-12-26 - UX-16 (#6)
+
+Reject unknown log levels and duplicate names in repeated overrides. Show the
+declared variable names for an unknown `--set` key and document that `--keep`
+wins over `--keep-on-fail`.
+
+Local check on Go 1.27.4, darwin/arm64, with an offline modfile in GOFLAGS
+(x/term v0.44.0, sqlite v1.53.0 and libc v1.73.4). No Docker integration run.
+
+```text
+$ go test -p=1 -parallel=1 -count=1 ./internal/cli ./internal/recipe
+ok  	github.com/spelingbee/drillback/internal/cli	0.176s
+ok  	github.com/spelingbee/drillback/internal/recipe	0.135s
+```
+
+---
+
 ## Next steps
 
 In order. Each is sized to be finishable and committable on its own.
